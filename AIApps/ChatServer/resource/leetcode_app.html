@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leetcode 刷题助手</title>
+    <style>
+        :root {
+            --bg-dark: #090a0f;
+            --bg-panel: #1b2735;
+            --accent: #00c3ff;
+            --accent-hover: #00e1ff;
+            --text-main: #ffffff;
+            --text-dim: #cccccc;
+            --success: #00ff88;
+            --warning: #ffaa00;
+            --danger: #ff4444;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            height: 60px;
+            background-color: rgba(27, 39, 53, 0.9);
+            border-bottom: 1px solid var(--accent);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            box-shadow: 0 0 10px rgba(0, 195, 255, 0.2);
+        }
+
+        .nav-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--accent);
+            margin-right: 40px;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            color: var(--text-dim);
+            transition: all 0.3s;
+            border-radius: 5px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--text-main);
+            background-color: rgba(0, 195, 255, 0.1);
+        }
+
+        .nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            height: 100%;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Dashboard Styles */
+        .dashboard-container {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+            width: 100%;
+        }
+
+        .dashboard-left {
+            flex: 1;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-right {
+            flex: 2;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            font-size: 1.2em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Cards */
+        .task-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .task-meta {
+            font-size: 0.9em;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .difficulty-easy {
+            color: var(--success);
+        }
+
+        .difficulty-medium {
+            color: var(--warning);
+        }
+
+        .difficulty-hard {
+            color: var(--danger);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            color: var(--text-dim);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-main);
+            color: var(--text-main);
+        }
+
+        .btn-success {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .btn-success:hover {
+            background: rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .btn-warning:hover {
+            background: rgba(255, 170, 0, 0.4);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.5em;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+        }
+
+        /* Practice Mode */
+        .practice-container {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .problem-pane {
+            flex: 1;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-pane {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .code-area {
+            flex: 1;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+
+        .analysis-pane {
+            height: 200px;
+            background: var(--bg-panel);
+            border-radius: 10px;
+            padding: 10px;
+            overflow-y: auto;
+            border: 1px solid #333;
+            font-size: 0.9em;
+        }
+
+        .editor-bg {
+            background: var(--bg-panel);
+            padding: 10px;
+            border-radius: 10px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .model-select {
+            background: #252526;
+            color: white;
+            border: 1px solid #333;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-dim);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px;
+            background: #000;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 4px;
+        }
+
+        #resize-handle {
+            height: 8px;
+            background: #2d2d2d;
+            cursor: ns-resize;
+            margin: 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #resize-handle::after {
+            content: "";
+            width: 40px;
+            height: 4px;
+            background: #555;
+            border-radius: 2px;
+        }
+
+        #resize-handle:hover::after {
+            background: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <div class="nav-title">✨ Leetcode 刷题助手</div>
+        <div class="nav-item active" onclick="switchView('dashboard')">仪表盘</div>
+        <div class="nav-item" onclick="switchView('practice')">练习模式</div>
+        <div class="nav-right">
+            <div class="nav-item" onclick="logout()">退出</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view active">
+            <div class="dashboard-container">
+                <!-- Today's Tasks -->
+                <div class="dashboard-left">
+                    <div class="section-header">
+                        <span>今日复习 (<span id="today-count">0</span>)</span>
+                        <select class="model-select" id="stats-model-select">
+                            <option value="qwen-plus">Qwen (通义千问)</option>
+                            <option value="deepseek-chat">Deepseek V3</option>
+                            <option value="doubao-pro-32k">Doubao (豆包)</option>
+                            <option value="openai">GPT-4o</option>
+                            <option value="gemini-pro">Gemini Pro</option>
+                        </select>
+                    </div>
+                    <div id="today-list">
+                        <!-- Task items here -->
+                        <div style="text-align: center; color: var(--text-dim); margin-top: 50px;">加载中...</div>
+                    </div>
+                </div>
+
+                <!-- All Records -->
+                <div class="dashboard-right">
+                    <div class="section-header">
+                        <span>全部记录</span>
+                        <button class="btn btn-primary" onclick="openAddModal()">+ 手动录入</button>
+                    </div>
+
+                    <div class="stat-grid" id="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-val" id="stat-total">0</div>
+                            <div class="stat-label">总题数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="stat-mastered">0</div>
+                            <div class="stat-label">已掌握</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="stat-reviewing">0</div>
+                            <div class="stat-label">复习中</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-val" id="stat-forgot">0</div>
+                            <div class="stat-label">待复习</div>
+                        </div>
+                    </div>
+
+                    <div id="all-records-list">
+                        <!-- All items table/list -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice View -->
+        <div id="practice-view" class="view">
+            <div class="practice-container">
+                <div class="problem-pane">
+                    <div class="section-header">
+                        <span id="practice-problem-title">请先从仪表盘选择题目</span>
+                        <span class="difficulty-easy" id="practice-difficulty">Easy</span>
+                    </div>
+                    <!-- Problem Description Display -->
+                    <div id="problem-description"
+                        style="padding: 15px; color: var(--text-dim); line-height: 1.6; overflow-y: auto; flex: 1;">
+                        <p>请在仪表盘选择一题开始练习。</p>
+                    </div>
+                    <div style="text-align: right; color: var(--text-dim); font-size: 0.8em; padding: 10px;">当前选中题目ID:
+                        <span id="current-problem-id">-</span>
+                    </div>
+                </div>
+
+                <div class="editor-pane">
+                    <div class="editor-bg">
+                        <textarea id="code-editor" class="code-area" spellcheck="false">// Write your C++ solution here
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+class Solution {
+public:
+    
+};
+</textarea>
+                        <div class="code-controls">
+                            <select class="model-select" id="editor-model-select">
+                                <option value="qwen-plus">Qwen (通义千问)</option>
+                                <option value="deepseek-chat">Deepseek V3</option>
+                                <option value="doubao-pro-32k">Doubao (豆包)</option>
+                                <option value="openai">GPT-4o</option>
+                                <option value="gemini-pro">Gemini Pro</option>
+                            </select>
+                            <button class="btn btn-warning" onclick="analyzeCode()">✨ AI 错误分析</button>
+                            <button class="btn btn-success" onclick="submitCode()">✅ 提交通过</button>
+                        </div>
+                    </div>
+                    <div id="resize-handle"></div>
+                    <div class="analysis-pane" id="analysis-output">
+                        AI 分析结果将显示在这里...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div id="add-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0">录入新题目</h3>
+            <div class="form-group">
+                <label class="form-label">题号</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="number" id="new-id" class="form-input" placeholder="例如: 1" style="flex:1">
+                    <button class="btn btn-warning" onclick="fetchProblemInfo()">✨ 自动获取</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">题目名称</label>
+                <input type="text" id="new-title" class="form-input" placeholder="例如: 两数之和">
+            </div>
+            <div class="form-group">
+                <label class="form-label">难度</label>
+                <select id="new-difficulty" class="form-input">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+            <div style="display:flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-outline" onclick="closeAddModal()">取消</button>
+                <button class="btn btn-primary" onclick="addNewRecord()">保存并开始复习</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onerror = function (msg, url, lineNo, columnNo, error) {
+            alert('Error: ' + msg + '\nLine: ' + lineNo);
+            return false;
+        };
+
+        // Global State
+        let currentProblem = null;
+        const userId = sessionStorage.getItem('userId');
+
+        if (!userId) {
+            window.location.href = '/entry';
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            loadAllRecords();
+
+            // Resize Logic
+            const pane = document.getElementById('analysis-output');
+            const handle = document.getElementById('resize-handle');
+            let isResizing = false;
+            let startY, startHeight;
+
+            handle.addEventListener('mousedown', (e) => {
+                isResizing = true;
+                startY = e.clientY;
+                startHeight = parseInt(getComputedStyle(pane).height, 10);
+                document.body.style.cursor = 'ns-resize';
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isResizing) return;
+                const dy = startY - e.clientY; // Pulling up increases height
+                pane.style.height = `${startHeight + dy}px`;
+            });
+
+            document.addEventListener('mouseup', () => {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+            });
+        });
+
+        // Navigation
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`${viewName}-view`).classList.add('active');
+            // rudimentary active tab highlight
+            if (viewName === 'dashboard') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            if (viewName === 'practice') document.querySelectorAll('.nav-item')[1].classList.add('active');
+
+            if (viewName === 'dashboard') {
+                loadDashboard();
+                loadAllRecords();
+            }
+        }
+
+        // Dashboard Logic
+        function loadDashboard() {
+            fetch('/leetcode/daily', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: parseInt(userId) })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        renderTodayList(data.data);
+                        // renderStats(data); // Stats are better calc from all records or separate API
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        function loadAllRecords() {
+            fetch('/leetcode/daily', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: parseInt(userId), type: 'all' })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        renderAllRecords(data.data);
+                        renderStats(data);
+                    }
+                })
+                .catch(err => console.error(err));
+        }
+
+        function renderTodayList(tasks) {
+            const container = document.getElementById('today-list');
+            container.innerHTML = '';
+
+            if (tasks.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--text-dim); margin-top: 50px;">🎉 今日复习任务已全部完成！</div>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = 'task-card';
+                card.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title">#${task.problem_id} ${task.problem_title}</div>
+                        <span class="difficulty-${task.difficulty.toLowerCase()}">${task.difficulty}</span>
+                    </div>
+                    <div class="task-meta">
+                        阶段: ${getStageName(task.stage)} | 已逾期 ${task.overdue_days} 天
+                    </div>
+                    <div class="task-actions">
+                         <button class="btn btn-primary" onclick="startPractice(${task.problem_id}, '${task.problem_title}', '${task.difficulty}')">📝 练习</button>
+                        <button class="btn btn-warning" onclick="updateStatus(${task.problem_id}, 'forgot')">📅 明日再来</button>
+                        <button class="btn btn-success" onclick="updateStatus(${task.problem_id}, 'done')">✅ 完成打卡</button>
+                        <button class="btn btn-outline" onclick="updateStatus(${task.problem_id}, 'mastered')">🏆 已掌握</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('today-count').innerText = tasks.length;
+        }
+
+        function renderAllRecords(tasks) {
+            window.allRecordsCache = tasks; // Cache for practice mode
+            const container = document.getElementById('all-records-list');
+            container.innerHTML = '';
+
+            if (!tasks || tasks.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--text-dim); padding: 20px;">暂无题目，请点击右上角录入</div>';
+                return;
+            }
+
+            // Create table
+            const table = document.createElement('table');
+            table.style.width = '100%';
+            table.style.borderCollapse = 'collapse';
+            table.style.color = 'var(--text-dim)';
+
+            table.innerHTML = `
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                        <th style="padding: 10px;">ID</th>
+                        <th style="padding: 10px;">题目</th>
+                        <th style="padding: 10px;">难度</th>
+                        <th style="padding: 10px;">阶段</th>
+                        <th style="padding: 10px;">下次复习</th>
+                        <th style="padding: 10px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            `;
+
+            const tbody = table.querySelector('tbody');
+
+            tasks.forEach(task => {
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+
+                const nextReviewDate = new Date(task.next_review_time * 1000).toLocaleDateString();
+                const isMastered = task.status === 1;
+
+                tr.innerHTML = `
+                    <td style="padding: 10px;">${task.problem_id}</td>
+                    <td style="padding: 10px;">${task.problem_title}</td>
+                    <td style="padding: 10px;"><span class="difficulty-${task.difficulty.toLowerCase()}">${task.difficulty}</span></td>
+                    <td style="padding: 10px;">${isMastered ? '已掌握' : getStageName(task.stage)}</td>
+                    <td style="padding: 10px;">${isMastered ? '-' : nextReviewDate}</td>
+                    <td style="padding: 10px;">
+                        <button class="btn btn-outline" style="font-size: 0.8em; padding: 2px 8px;" onclick="startPractice(${task.problem_id}, '${task.problem_title}', '${task.difficulty}')">练习</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            container.appendChild(table);
+
+            // Update stats
+            document.getElementById('stat-total').innerText = tasks.length;
+            document.getElementById('stat-mastered').innerText = tasks.filter(t => t.status === 1).length;
+            document.getElementById('stat-reviewing').innerText = tasks.filter(t => t.status === 0 && t.stage > 0).length;
+            document.getElementById('stat-forgot').innerText = tasks.filter(t => t.status === 0 && t.stage === 0).length;
+        }
+
+        function getStageName(stage) {
+            const stages = ["一阶(24h)", "二阶(48h)", "三阶M(4天)", "四阶(1周)", "五阶(半月)", "六阶(1月)"];
+            return stages[stage] || "长时记忆";
+        }
+
+        function updateStatus(problemId, action) {
+            const payload = {
+                userId: parseInt(userId),
+                problemId: problemId,
+                isReview: true,
+                isForgot: action === 'forgot',
+                isMastered: action === 'mastered'
+            };
+
+            fetch('/leetcode/record', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        loadDashboard(); // Refresh
+                    } else {
+                        alert('操作失败: ' + data.msg);
+                    }
+                });
+        }
+
+        // Practice Logic
+        function startPractice(id, title, diff) {
+            document.getElementById('dashboard-view').classList.remove('active');
+            document.getElementById('practice-view').classList.add('active');
+
+            document.getElementById('practice-problem-title').innerText = `#${id} ${title}`;
+            document.getElementById('practice-difficulty').className = `difficulty-${diff.toLowerCase()}`;
+            document.getElementById('practice-difficulty').innerText = diff;
+            document.getElementById('current-problem-id').innerText = id;
+
+            currentProblem = { problem_id: id, title: title };
+
+            // Try to find description from loaded data
+            if (window.allRecordsCache) {
+                // Determine ID type (int or string) - usually int from DB
+                const task = window.allRecordsCache.find(t => t.problem_id == id);
+                if (task && task.description) {
+                    // Simple markdown render or just text
+                    let descHtml = task.description
+                        .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                        .replace(/\n\n/g, "<p>")
+                        .replace(/\n/g, "<br>");
+                    document.getElementById('problem-description').innerHTML = descHtml;
+                } else {
+                    document.getElementById('problem-description').innerText = "暂无描述 (可尝试手动录入或自动获取)";
+                }
+            } else {
+                document.getElementById('problem-description').innerText = "加载中...";
+            }
+
+            document.getElementById('analysis-output').innerHTML = 'AI 分析结果将显示在这里... (' + (window.allRecordsCache ? "Ready" : "Loading...") + ')';
+        }
+
+
+        function analyzeCode() {
+            runAI("analyze");
+        }
+
+        function submitCode() {
+            // First run judge
+            if (!currentProblem) return alert("请先选择题目");
+            const code = document.getElementById('code-editor').value;
+
+            // Basic check
+            if (code.trim().length < 20) return alert("代码太短了");
+
+            // UI Feedback
+            document.getElementById('analysis-output').innerHTML = '<span style="color:var(--accent)">AI 正在判题中...</span>';
+
+            runAI("judge", (result) => {
+                if (result.pass) {
+                    alert("判题通过！🎉\n" + result.feedback);
+                    updateStatus(currentProblem.problem_id, 'done');
+                } else {
+                    alert("判题未通过 ❌\n" + result.feedback);
+                }
+            });
+        }
+
+        function runAI(mode, callback) {
+            if (!currentProblem) return alert("请先选择题目");
+            const code = document.getElementById('code-editor').value;
+            // For judge mode we might not need desc, but sending it helps context
+            let desc = "";
+            const descEl = document.getElementById('problem-description');
+            if (descEl) desc = descEl.innerText;
+
+            const model = document.getElementById('editor-model-select').value;
+            const outputDiv = document.getElementById('analysis-output');
+
+            if (mode === 'analyze') {
+                outputDiv.innerHTML = '<span style="color:var(--accent)">AI 正在分析中... (using ' + model + ')</span>';
+            }
+
+            fetch('/leetcode/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    code: code,
+                    problem: `${currentProblem.title}\n${desc}`,
+                    model: model,
+                    mode: mode
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        if (mode === 'judge') {
+                            // Display feedback in analysis pane too
+                            let color = data.judge.pass ? '#4caf50' : '#f44336';
+                            outputDiv.innerHTML = `<div style="color:${color}; font-weight:bold; margin-bottom:10px;">${data.judge.pass ? 'Passed' : 'Wrong Answer'}</div>` +
+                                (data.judge.feedback || "").replace(/\n/g, '<br>');
+
+                            if (callback) callback(data.judge);
+                        } else {
+                            // Simple markdown to html convert (very basic)
+                            let html = (data.analysis || "").replace(/\n/g, '<br>').replace(/```/g, '');
+                            outputDiv.innerHTML = html;
+                        }
+                    } else {
+                        outputDiv.innerText = '请求失败: ' + (data.msg || 'Unknown error');
+                    }
+                })
+                .catch(err => {
+                    outputDiv.innerText = '网络错误';
+                });
+        }
+
+        function fetchProblemInfo() {
+            const id = document.getElementById('new-id').value;
+            if (!id) return alert("请先填写题号");
+
+            const btn = document.querySelector('button[onclick="fetchProblemInfo()"]');
+            const originalText = btn.innerText;
+            btn.innerText = "获取中...";
+            btn.disabled = true;
+
+            fetch('/leetcode/fetch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ problemId: parseInt(id), model: "" }) // Use default model
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        const info = data.data;
+                        document.getElementById('new-title').value = info.title;
+                        document.getElementById('new-difficulty').value = info.difficulty;
+                        // Store desc/audio/testcases in hidden fields or global var?
+                        // For now we don't have hidden fields in add modal.
+                        // We can just auto-fill what we have.
+                        // Actually, we need to save description to DB.
+                        // Add hidden inputs
+                        if (!document.getElementById('hidden-desc')) {
+                            const d = document.createElement('input'); d.type = 'hidden'; d.id = 'hidden-desc';
+                            document.getElementById('add-modal').getElementsByClassName('modal-content')[0].appendChild(d);
+                        }
+                        if (!document.getElementById('hidden-cases')) {
+                            const d = document.createElement('input'); d.type = 'hidden'; d.id = 'hidden-cases';
+                            document.getElementById('add-modal').getElementsByClassName('modal-content')[0].appendChild(d);
+                        }
+                        document.getElementById('hidden-desc').value = info.description;
+                        document.getElementById('hidden-cases').value = info.test_cases;
+                        alert("获取成功！");
+                    } else {
+                        alert("获取失败: " + data.msg);
+                    }
+                })
+                .catch(e => alert("网络错误"))
+                .finally(() => {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        // Modal Logic
+        function openAddModal() { document.getElementById('add-modal').style.display = 'flex'; }
+        function closeAddModal() { document.getElementById('add-modal').style.display = 'none'; }
+
+        function addNewRecord() {
+            const id = document.getElementById('new-id').value;
+            const title = document.getElementById('new-title').value;
+            const diff = document.getElementById('new-difficulty').value;
+            const desc = document.getElementById('hidden-desc') ? document.getElementById('hidden-desc').value : "";
+            const cases = document.getElementById('hidden-cases') ? document.getElementById('hidden-cases').value : "";
+
+            // DEBUG LOGGING
+            console.log("--- DEBUG ADD NEW RECORD ---");
+            console.log("ID:", id);
+            console.log("Title:", title);
+            console.log("Desc Length:", desc.length);
+            console.log("Desc Content (first 50):", desc.substring(0, 50));
+            console.log("Hidden Desc Element:", document.getElementById('hidden-desc'));
+            console.log("Hidden Desc Value:", document.getElementById('hidden-desc') ? document.getElementById('hidden-desc').value : "N/A");
+
+            const userId = sessionStorage.getItem('userId');
+
+            if (!id || !title) {
+                alert("请填写完整信息");
+                return;
+            }
+
+            fetch('/leetcode/record', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: parseInt(userId),
+                    problemId: parseInt(id),
+                    title: title,
+                    difficulty: diff,
+                    description: desc,
+                    test_cases: cases,
+                    isReview: false
+                })
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        return res.text().then(text => { throw new Error(`Server returned ${res.status}: ${text}`) });
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    console.log("Response data:", data);
+                    if (data.code === 0) {
+                        closeAddModal();
+                        loadDashboard();
+                        loadAllRecords(); // Refresh all records cache
+                        alert('添加成功！');
+                        // Reset hidden
+                        if (document.getElementById('hidden-desc')) document.getElementById('hidden-desc').value = "";
+                    } else if (data.code === 1) {
+                        alert('错误：题目已存在');
+                    } else {
+                        alert('添加失败: ' + (data.msg || "Unknown error"));
+                    }
+                })
+                .catch(err => {
+                    console.error("Networking Error:", err);
+                    alert("网络请求失败: " + err.message);
+                });
+        }
+
+
+        function logout() {
+            const userId = sessionStorage.getItem('userId');
+            fetch('/user/logout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: userId, type: 'manual', gameType: 0 })
+            })
+                .then(() => {
+                    sessionStorage.clear();
+                    window.location.href = '/';
+                });
+        }
+
+        function renderStats(data) {
+            if (data.total_records !== undefined) {
+                document.getElementById('stat-total').innerText = data.total_records;
+            }
+            // Real implementation would calculate these from All Records or separate API
+        }
+
+    </script>
+</body>
+
+</html>
